@@ -85,6 +85,36 @@ function resetBall(){
 ball={x:480,y:270,vx:0,vy:0};
 }
 
+function ballPlayerCollisions(){
+players.forEach(p=>{
+let dx=ball.x-p.x;
+let dy=ball.y-p.y;
+let distance=Math.hypot(dx,dy);
+let minDistance=30;
+
+if(distance<minDistance){
+if(distance===0){
+dx=1;
+dy=0;
+distance=1;
+}
+
+let nx=dx/distance;
+let ny=dy/distance;
+
+ball.x=p.x+nx*minDistance;
+ball.y=p.y+ny*minDistance;
+
+let speed=ball.vx*nx+ball.vy*ny;
+
+if(speed<0){
+ball.vx-=2*speed*nx;
+ball.vy-=2*speed*ny;
+}
+}
+});
+}
+
 function goal(team,scorer){
 if(team==="red")redScore++;
 else blueScore++;
@@ -107,9 +137,29 @@ ctx.strokeRect(10,175,110,190);
 ctx.strokeRect(840,175,110,190);
 
 // KALE
-ctx.fillStyle="white";
-ctx.fillRect(0,215,10,110);
-ctx.fillRect(950,215,10,110);
+// AÇIK KALELER
+ctx.strokeStyle="white";
+ctx.lineWidth=4;
+
+// Sol kale direkleri
+ctx.beginPath();
+ctx.moveTo(10,215);
+ctx.lineTo(10,325);
+ctx.moveTo(10,215);
+ctx.lineTo(45,215);
+ctx.moveTo(10,325);
+ctx.lineTo(45,325);
+ctx.stroke();
+
+// Sağ kale direkleri
+ctx.beginPath();
+ctx.moveTo(950,215);
+ctx.lineTo(950,325);
+ctx.moveTo(950,215);
+ctx.lineTo(915,215);
+ctx.moveTo(950,325);
+ctx.lineTo(915,325);
+ctx.stroke();
 
 // SKOR
 ctx.fillStyle="#ed343b";ctx.fillRect(375,15,75,45);
@@ -151,8 +201,14 @@ ctx.textAlign="center";ctx.fillText(p.name,p.x,p.y-27);
 });
 
 // TOP
-ball.x+=ball.vx;ball.y+=ball.vy;
-ball.vx*=0.985;ball.vy*=0.985;
+// TOP HAREKETİ VE ÇARPIŞMA
+ball.x+=ball.vx;
+ball.y+=ball.vy;
+
+ballPlayerCollisions();
+
+ball.vx*=0.985;
+ball.vy*=0.985;
 
 // GOL KONTROLÜ
 if(ball.y>215&&ball.y<325){
