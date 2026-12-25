@@ -130,7 +130,14 @@ ctx.fillRect(0,0,960,540);
 
 // SAHA
 ctx.strokeStyle="white";ctx.lineWidth=3;
-ctx.strokeRect(10,10,940,520);
+ctx.beginPath();
+ctx.moveTo(10,10);ctx.lineTo(950,10);
+ctx.moveTo(10,530);ctx.lineTo(950,530);
+ctx.moveTo(10,10);ctx.lineTo(10,215);
+ctx.moveTo(10,325);ctx.lineTo(10,530);
+ctx.moveTo(950,10);ctx.lineTo(950,215);
+ctx.moveTo(950,325);ctx.lineTo(950,530);
+ctx.stroke();
 ctx.beginPath();ctx.moveTo(480,10);ctx.lineTo(480,530);ctx.stroke();
 ctx.beginPath();ctx.arc(480,270,70,0,Math.PI*2);ctx.stroke();
 ctx.strokeRect(10,175,110,190);
@@ -211,16 +218,13 @@ ball.vx*=0.985;
 ball.vy*=0.985;
 
 // GOL KONTROLÜ
-if(ball.y>215&&ball.y<325){
-if(ball.x<10){
+if(ball.y>=226&&ball.y<=314&&ball.x<=21){
 goal("blue",players[0].name);
-}else if(ball.x>950){
-goal("red",players[0].name);
-}else{
-if(ball.x<21){ball.x=21;ball.vx=Math.abs(ball.vx)*0.8;}
-if(ball.x>939){ball.x=939;ball.vx=-Math.abs(ball.vx)*0.8;}
 }
-}else{
+else if(ball.y>=226&&ball.y<=314&&ball.x>=939){
+goal("red",players[0].name);
+}
+else{
 if(ball.x<21){ball.x=21;ball.vx=Math.abs(ball.vx)*0.8;}
 if(ball.x>939){ball.x=939;ball.vx=-Math.abs(ball.vx)*0.8;}
 }
