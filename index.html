@@ -8,45 +8,127 @@
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#10151d;color:white;text-align:center;font-family:Arial}
-h1{letter-spacing:6px}
+h1{letter-spacing:7px;font-size:34px}
+.panel{margin:15px;display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
+input,button{padding:12px;border:0;border-radius:7px;font-size:15px}
+button{background:#22a06b;color:white;font-weight:bold;cursor:pointer}
 canvas{width:96%;max-width:960px;background:#176b42;border:4px solid white;border-radius:8px}
-p{color:#ddd}
+#message{height:25px;color:#ffd45c;font-weight:bold}
 </style>
 </head>
 <body>
+
 <h1>VICEBALL</h1>
-<p>5 VS 5 FOOTBALL</p>
+<div class="panel">
+<input id="nickname" maxlength="14" placeholder="Oyuncu adını yaz">
+<button onclick="changeName()">İSMİMİ KAYDET</button>
+</div>
+<div id="message">WASD / OK TUŞLARI: HAREKET | SPACE: ŞUT</div>
 <canvas id="game" width="960" height="540"></canvas>
-<p>HAREKET: WASD / OK TUŞLARI | ŞUT: SPACE</p>
+
 <script>
 const c=document.getElementById("game");
 const ctx=c.getContext("2d");
+
+let redScore=0;
+let blueScore=0;
+let goalMessage="";
+let goalTimer=0;
+
 let players=[];
+
 for(let i=0;i<10;i++){
 players.push({
 x:i<5?180:780,
 y:90+(i%5)*90,
 color:i<5?"#ed343b":"#2878f0",
+name:i===0?"Oyuncu":(i<5?"Kırmızı "+i:"Mavi "+(i-4)),
 keys:i===0
 });
 }
+
 let ball={x:480,y:270,vx:0,vy:0};
 let keys={};
+let shooting=false;
+
+function changeName(){
+let name=document.getElementById("nickname").value.trim();
+if(name){
+players[0].name=name.slice(0,14);
+document.getElementById("message").textContent="Hoş geldin "+name+"!";
+}
+}
+
 document.addEventListener("keydown",e=>{
 keys[e.key.toLowerCase()]=true;
-if(e.code==="Space")e.preventDefault();
+if(e.code==="Space"){
+e.preventDefault();
+shooting=true;
+}
 });
-document.addEventListener("keyup",e=>keys[e.key.toLowerCase()]=false);
-function clamp(v,min,max){return Math.max(min,Math.min(max,v))}
+
+document.addEventListener("keyup",e=>{
+keys[e.key.toLowerCase()]=false;
+if(e.code==="Space")shooting=false;
+});
+
+function clamp(v,min,max){
+return Math.max(min,Math.min(max,v));
+}
+
+function resetBall(){
+ball={x:480,y:270,vx:0,vy:0};
+}
+
+function goal(team){
+if(team==="red")redScore++;
+else blueScore++;
+
+goalMessage=team==="red"?"KIRMIZI TAKIM GOL!":"MAVI TAKIM GOL!";
+goalTimer=100;
+resetBall();
+}
+
 function draw(){
 ctx.clearRect(0,0,960,540);
-ctx.fillStyle="#176b42";ctx.fillRect(0,0,960,540);
-ctx.strokeStyle="white";ctx.lineWidth=3;
+ctx.fillStyle="#176b42";
+ctx.fillRect(0,0,960,540);
+
+// SAHA
+ctx.strokeStyle="white";
+ctx.lineWidth=3;
 ctx.strokeRect(10,10,940,520);
-ctx.beginPath();ctx.moveTo(480,10);ctx.lineTo(480,530);ctx.stroke();
-ctx.beginPath();ctx.arc(480,270,70,0,Math.PI*2);ctx.stroke();
+ctx.beginPath();
+ctx.moveTo(480,10);
+ctx.lineTo(480,530);
+ctx.stroke();
+ctx.beginPath();
+ctx.arc(480,270,70,0,Math.PI*2);
+ctx.stroke();
+
 ctx.strokeRect(10,175,110,190);
 ctx.strokeRect(840,175,110,190);
+
+// KALE AĞIZLARI
+ctx.fillStyle="#fff";
+ctx.fillRect(0,215,10,110);
+ctx.fillRect(950,215,10,110);
+
+// SKOR TABELASI
+ctx.fillStyle="#ed343b";
+ctx.fillRect(375,15,75,45);
+ctx.fillStyle="#2878f0";
+ctx.fillRect(510,15,75,45);
+ctx.fillStyle="white";
+ctx.font="bold 30px Arial";
+ctx.textAlign="center";
+ctx.fillText(redScore,412,47);
+ctx.fillText(blueScore,547,47);
+ctx.fillStyle="white";
+ctx.font="bold 18px Arial";
+ctx.fillText("-",480,45);
+
+// OYUNCULAR
 players.forEach(p=>{
 if(p.keys){
 let dx=0,dy=0;
@@ -54,29 +136,76 @@ if(keys.w||keys.arrowup)dy--;
 if(keys.s||keys.arrowdown)dy++;
 if(keys.a||keys.arrowleft)dx--;
 if(keys.d||keys.arrowright)dx++;
+
 let len=Math.hypot(dx,dy)||1;
 p.x=clamp(p.x+dx/len*4,30,930);
 p.y=clamp(p.y+dy/len*4,30,510);
-if(keys[" "]&&Math.hypot(p.x-ball.x,p.y-ball.y)<48){
+
+if(shooting&&Math.hypot(p.x-ball.x,p.y-ball.y)<48){
 let a=Math.atan2(ball.y-p.y,ball.x-p.x);
-ball.vx=Math.cos(a)*10;
-ball.vy=Math.sin(a)*10;
+ball.vx=Math.cos(a)*11;
+ball.vy=Math.sin(a)*11;
 }
 }
+
 ctx.beginPath();
 ctx.fillStyle=p.color;
 ctx.arc(p.x,p.y,19,0,Math.PI*2);
 ctx.fill();
-ctx.strokeStyle="white";ctx.lineWidth=2;ctx.stroke();
+
+ctx.strokeStyle="white";
+ctx.lineWidth=2;
+ctx.stroke();
+
+ctx.fillStyle="white";
+ctx.font="bold 12px Arial";
+ctx.textAlign="center";
+ctx.fillText(p.name,p.x,p.y-27);
 });
-ball.x+=ball.vx;ball.y+=ball.vy;
-ball.vx*=.985;ball.vy*=.985;
-if(ball.x<20||ball.x>940)ball.vx*=-.8;
-if(ball.y<20||ball.y>520)ball.vy*=-.8;
-ctx.beginPath();ctx.fillStyle="white";
-ctx.arc(ball.x,ball.y,11,0,Math.PI*2);ctx.fill();
+
+// TOP HAREKETİ
+ball.x+=ball.vx;
+ball.y+=ball.vy;
+
+ball.vx*=0.985;
+ball.vy*=0.985;
+
+// GOL KONTROLÜ
+if(ball.y>215&&ball.y<325){
+if(ball.x<10){
+goal("blue");
+}
+else if(ball.x>950){
+goal("red");
+}
+}else{
+if(ball.x<21||ball.x>939)ball.vx*=-0.8;
+}
+
+if(ball.y<21||ball.y>519)ball.vy*=-0.8;
+
+// TOP
+ctx.beginPath();
+ctx.fillStyle="white";
+ctx.arc(ball.x,ball.y,11,0,Math.PI*2);
+ctx.fill();
+ctx.strokeStyle="#333";
+ctx.stroke();
+
+// GOL MESAJI
+if(goalTimer>0){
+ctx.fillStyle="#111";
+ctx.fillRect(300,210,360,90);
+ctx.fillStyle="#ffd45c";
+ctx.font="bold 28px Arial";
+ctx.textAlign="center";
+ctx.fillText(goalMessage,480,265);
+goalTimer--;
+}
+
 requestAnimationFrame(draw);
 }
+
 draw();
 </script>
 </body>
