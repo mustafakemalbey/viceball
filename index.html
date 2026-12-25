@@ -76,16 +76,54 @@ function clamp(v,min,max){
 return Math.max(min,Math.min(max,v));
 }
 
+function playerCollisions(){
+for(let i=0;i<players.length;i++){
+for(let j=i+1;j<players.length;j++){
+
+let a=players[i];
+let b=players[j];
+
+let dx=b.x-a.x;
+let dy=b.y-a.y;
+let distance=Math.hypot(dx,dy);
+let minDistance=38;
+
+if(distance<minDistance){
+if(distance===0){
+dx=1;
+dy=0;
+distance=1;
+}
+
+let overlap=(minDistance-distance)/2;
+let nx=dx/distance;
+let ny=dy/distance;
+
+a.x-=nx*overlap;
+a.y-=ny*overlap;
+
+b.x+=nx*overlap;
+b.y+=ny*overlap;
+
+a.x=clamp(a.x,30,930);
+a.y=clamp(a.y,30,510);
+b.x=clamp(b.x,30,930);
+b.y=clamp(b.y,30,510);
+}
+}
+}
+}
+
 function resetBall(){
 ball={x:480,y:270,vx:0,vy:0};
 }
 
-function goal(team){
+function goal(team, scorer){
 if(team==="red")redScore++;
 else blueScore++;
 
-goalMessage=team==="red"?"KIRMIZI TAKIM GOL!":"MAVI TAKIM GOL!";
-goalTimer=100;
+goalMessage=scorer.toUpperCase()+" GOL!";
+goalTimer=150;
 resetBall();
 }
 
@@ -166,18 +204,16 @@ ctx.fillText(p.name,p.x,p.y-27);
 // TOP HAREKETİ
 ball.x+=ball.vx;
 ball.y+=ball.vy;
-
+playerCollisions();
 ball.vx*=0.985;
 ball.vy*=0.985;
 
 // GOL VE SINIR KONTROLÜ
 if(ball.y>215&&ball.y<325){
 if(ball.x<10){
-goal("blue");
-}
+goal("blue",players[0].name);
 else if(ball.x>950){
-goal("red");
-}
+goal("red",players[0].name);
 }else{
 if(ball.x<21){
 ball.x=21;
