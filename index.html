@@ -170,7 +170,7 @@ ball.y+=ball.vy;
 ball.vx*=0.985;
 ball.vy*=0.985;
 
-// GOL KONTROLÜ
+// GOL VE SINIR KONTROLÜ
 if(ball.y>215&&ball.y<325){
 if(ball.x<10){
 goal("blue");
@@ -179,7 +179,23 @@ else if(ball.x>950){
 goal("red");
 }
 }else{
-if(ball.x<21||ball.x>939)ball.vx*=-0.8;
+if(ball.x<21){
+ball.x=21;
+ball.vx=Math.abs(ball.vx)*0.8;
+}
+if(ball.x>939){
+ball.x=939;
+ball.vx=-Math.abs(ball.vx)*0.8;
+}
+}
+
+if(ball.y<21){
+ball.y=21;
+ball.vy=Math.abs(ball.vy)*0.8;
+}
+if(ball.y>519){
+ball.y=519;
+ball.vy=-Math.abs(ball.vy)*0.8;
 }
 
 if(ball.y<21||ball.y>519)ball.vy*=-0.8;
