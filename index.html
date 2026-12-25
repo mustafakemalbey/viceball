@@ -3,40 +3,76 @@
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>VICEBALL</title>
 <style>
-body{background:#10151d;color:white;text-align:center;font-family:Arial}
-canvas{width:95%;max-width:960px;background:#176b42;border:4px solid white}
-.player{border-radius:50%}
+*{box-sizing:border-box}
+body{margin:0;background:#10151d;color:white;text-align:center;font-family:Arial}
+h1{letter-spacing:6px}
+canvas{width:96%;max-width:960px;background:#176b42;border:4px solid white;border-radius:8px}
+p{color:#ddd}
 </style>
 </head>
 <body>
 <h1>VICEBALL</h1>
-<h3>5 VS 5 FOOTBALL</h3>
+<p>5 VS 5 FOOTBALL</p>
 <canvas id="game" width="960" height="540"></canvas>
+<p>HAREKET: WASD / OK TUŞLARI | ŞUT: SPACE</p>
 <script>
 const c=document.getElementById("game");
 const ctx=c.getContext("2d");
 let players=[];
 for(let i=0;i<10;i++){
 players.push({
-x:i<5?150:810,
-y:80+(i%5)*95,
-color:i<5?"#ed343b":"#2878f0"
+x:i<5?180:780,
+y:90+(i%5)*90,
+color:i<5?"#ed343b":"#2878f0",
+keys:i===0
 });
 }
-let ball={x:480,y:270};
+let ball={x:480,y:270,vx:0,vy:0};
+let keys={};
+document.addEventListener("keydown",e=>{
+keys[e.key.toLowerCase()]=true;
+if(e.code==="Space")e.preventDefault();
+});
+document.addEventListener("keyup",e=>keys[e.key.toLowerCase()]=false);
+function clamp(v,min,max){return Math.max(min,Math.min(max,v))}
 function draw(){
 ctx.clearRect(0,0,960,540);
+ctx.fillStyle="#176b42";ctx.fillRect(0,0,960,540);
 ctx.strokeStyle="white";ctx.lineWidth=3;
 ctx.strokeRect(10,10,940,520);
 ctx.beginPath();ctx.moveTo(480,10);ctx.lineTo(480,530);ctx.stroke();
 ctx.beginPath();ctx.arc(480,270,70,0,Math.PI*2);ctx.stroke();
-players.forEach((p)=>{
-ctx.beginPath();ctx.fillStyle=p.color;
-ctx.arc(p.x,p.y,19,0,Math.PI*2);ctx.fill();
+ctx.strokeRect(10,175,110,190);
+ctx.strokeRect(840,175,110,190);
+players.forEach(p=>{
+if(p.keys){
+let dx=0,dy=0;
+if(keys.w||keys.arrowup)dy--;
+if(keys.s||keys.arrowdown)dy++;
+if(keys.a||keys.arrowleft)dx--;
+if(keys.d||keys.arrowright)dx++;
+let len=Math.hypot(dx,dy)||1;
+p.x=clamp(p.x+dx/len*4,30,930);
+p.y=clamp(p.y+dy/len*4,30,510);
+if(keys[" "]&&Math.hypot(p.x-ball.x,p.y-ball.y)<48){
+let a=Math.atan2(ball.y-p.y,ball.x-p.x);
+ball.vx=Math.cos(a)*10;
+ball.vy=Math.sin(a)*10;
+}
+}
+ctx.beginPath();
+ctx.fillStyle=p.color;
+ctx.arc(p.x,p.y,19,0,Math.PI*2);
+ctx.fill();
+ctx.strokeStyle="white";ctx.lineWidth=2;ctx.stroke();
 });
+ball.x+=ball.vx;ball.y+=ball.vy;
+ball.vx*=.985;ball.vy*=.985;
+if(ball.x<20||ball.x>940)ball.vx*=-.8;
+if(ball.y<20||ball.y>520)ball.vy*=-.8;
 ctx.beginPath();ctx.fillStyle="white";
 ctx.arc(ball.x,ball.y,11,0,Math.PI*2);ctx.fill();
 requestAnimationFrame(draw);
