@@ -1,0 +1,47 @@
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VICEBALL</title>
+<style>
+body{background:#10151d;color:white;text-align:center;font-family:Arial}
+canvas{width:95%;max-width:960px;background:#176b42;border:4px solid white}
+.player{border-radius:50%}
+</style>
+</head>
+<body>
+<h1>VICEBALL</h1>
+<h3>5 VS 5 FOOTBALL</h3>
+<canvas id="game" width="960" height="540"></canvas>
+<script>
+const c=document.getElementById("game");
+const ctx=c.getContext("2d");
+let players=[];
+for(let i=0;i<10;i++){
+players.push({
+x:i<5?150:810,
+y:80+(i%5)*95,
+color:i<5?"#ed343b":"#2878f0"
+});
+}
+let ball={x:480,y:270};
+function draw(){
+ctx.clearRect(0,0,960,540);
+ctx.strokeStyle="white";ctx.lineWidth=3;
+ctx.strokeRect(10,10,940,520);
+ctx.beginPath();ctx.moveTo(480,10);ctx.lineTo(480,530);ctx.stroke();
+ctx.beginPath();ctx.arc(480,270,70,0,Math.PI*2);ctx.stroke();
+players.forEach((p)=>{
+ctx.beginPath();ctx.fillStyle=p.color;
+ctx.arc(p.x,p.y,19,0,Math.PI*2);ctx.fill();
+});
+ctx.beginPath();ctx.fillStyle="white";
+ctx.arc(ball.x,ball.y,11,0,Math.PI*2);ctx.fill();
+requestAnimationFrame(draw);
+}
+draw();
+</script>
+</body>
+</html>
